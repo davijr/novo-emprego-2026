@@ -6,7 +6,7 @@ public class Abrigo {
     private String telefone;
     private String email;
 
-    //public Abrigo() {}
+    public Abrigo() {}
 
     public Abrigo(String nome, String telefone, String email) {
         this.nome = nome;
