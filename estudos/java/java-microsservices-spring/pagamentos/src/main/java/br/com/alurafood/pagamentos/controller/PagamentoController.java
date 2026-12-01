@@ -1,0 +1,66 @@
+package br.com.alurafood.pagamentos.controller;
+
+import java.net.URI;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import br.com.alurafood.pagamentos.dto.PagamentoDTO;
+import br.com.alurafood.pagamentos.service.PagamentoService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+@RestController 
+@RequestMapping("/pagamentos")
+public class PagamentoController {
+
+    @Autowired 
+    private PagamentoService service;
+
+    @GetMapping 
+    public Page<PagamentoDTO> obterTodos(@PageableDefault(size = 10) Pageable paginacao) {
+        return this.service.obterTodos(paginacao);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PagamentoDTO> obterPorId(@PathVariable @NotNull Long id) {
+        PagamentoDTO dto = this.service.obterPorId(id);
+        return ResponseEntity.ok(dto);
+    }
+
+    @PostMapping
+    public ResponseEntity<PagamentoDTO> criar( @RequestBody @Valid PagamentoDTO dto, UriComponentsBuilder uriBuilder) {
+        PagamentoDTO response = this.service.criar(dto);
+        
+
+        // pelo que entendi, essa linha monta uma URL completa para confirmar para o usuário que o pagamento foi criado
+        URI endereco = uriBuilder.path("").buildAndExpand(response.getId()).toUri();
+
+        return ResponseEntity.created(endereco).body(response);
+    }
+
+    @PutMapping 
+    public ResponseEntity<PagamentoDTO> atualizar(@PathVariable @NotNull Long id, @RequestBody @Valid PagamentoDTO dto) {
+        dto.setId(id);
+        PagamentoDTO response = this.service.atualizar(dto);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<PagamentoDTO> excluir(@PathVariable @NotNull Long id) {
+        this.service.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
+}
