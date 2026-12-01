@@ -4,6 +4,9 @@
     <file url="file://$PROJECT_DIR$/../gateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/../pagamentos/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/../pedidos/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/../server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pagamentos/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pedidos/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/src/main/java" charset="UTF-8" />
   </component>
 </project>
