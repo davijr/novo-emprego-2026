@@ -55,6 +55,19 @@ public class PagamentoService {
         return this.modelMapper.map(pagamento, PagamentoDTO.class);
     }
 
+    public PagamentoDTO atualizarStatus(Long id, StatusEnum status) {
+        Pagamento pagamento = this.repository.findById(id).orElseThrow(() -> new EntityNotFoundException());
+        pagamento.setStatus(status);
+        pagamento = this.repository.save(pagamento);
+        return this.modelMapper.map(pagamento, PagamentoDTO.class);
+    }
+
+    public Page<PagamentoDTO> buscarPorStatusEFormaDePagamento(StatusEnum status, Long formaDePagamentoId, Pageable paginacao) {
+        return this.repository
+            .findByStatusAndFormaDePagamentoId(status, formaDePagamentoId, paginacao)
+            .map(p -> this.modelMapper.map(p, PagamentoDTO.class));
+    }
+
     public void excluir(Long id) {
         this.repository.deleteById(id);
     }
