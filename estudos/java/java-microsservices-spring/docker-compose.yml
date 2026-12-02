@@ -17,7 +17,7 @@ services:
       - --performance-schema=OFF
       - --innodb-buffer-pool-size=64M
       - --innodb-log-buffer-size=8M
-      - --max-connections=20
+      - --max-connections=50
       - --character-set-server=utf8mb4
     mem_limit: 256m
     volumes:
@@ -40,7 +40,7 @@ services:
       - --performance-schema=OFF
       - --innodb-buffer-pool-size=64M
       - --innodb-log-buffer-size=8M
-      - --max-connections=20
+      - --max-connections=50
       - --character-set-server=utf8mb4
     mem_limit: 256m
     volumes:
