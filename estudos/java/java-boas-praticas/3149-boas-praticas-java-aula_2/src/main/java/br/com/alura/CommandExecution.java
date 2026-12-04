@@ -1,4 +1,8 @@
 package br.com.alura;
 
-public interface CommandExecution {
+public class CommandExecution {
+
+    public void executeCommand(Command command) {
+        command.execute();
+    }
 }

@@ -11,6 +11,7 @@ public class AdopetConsoleApplication {
         ClientHttpConfiguration client = new ClientHttpConfiguration();
         AbrigoService abrigoService = new AbrigoService(client);
         PetService petService = new PetService(client);
+        CommandExecution execution = new CommandExecution();
         System.out.println("##### BOAS VINDAS AO SISTEMA ADOPET CONSOLE #####");
         try {
             int opcaoEscolhida = 0;
@@ -25,10 +26,13 @@ public class AdopetConsoleApplication {
                 String textoDigitado = new Scanner(System.in).nextLine();
                 opcaoEscolhida = Integer.parseInt(textoDigitado);
 
+                // aqui vai ser refatoração para utilizar o DesignPattern COMMAND
                 if (opcaoEscolhida == 1) {
-                    abrigoService.listarAbrigo();
+                    //abrigoService.listarAbrigo();
+                    execution.executeCommand(new ListarAbrigoCommand());
                 } else if (opcaoEscolhida == 2) {
-                    abrigoService.cadastrarAbrigo();
+                    //abrigoService.cadastrarAbrigo();
+                    execution.executeCommand(new CadastrarAbrigoCommand());
                 } else if (opcaoEscolhida == 3) {
                     petService.listarPetsDoAbrigo();
                 } else if (opcaoEscolhida == 4) {

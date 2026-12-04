@@ -10,6 +10,8 @@ public class Pet {
     private String cor;
     private Float peso;
 
+    public Pet() {}
+
     public Pet(
             Long id,
             String tipo,

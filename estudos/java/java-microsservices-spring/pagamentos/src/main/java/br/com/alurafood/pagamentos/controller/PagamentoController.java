@@ -2,6 +2,7 @@ package br.com.alurafood.pagamentos.controller;
 
 import java.net.URI;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -67,14 +68,25 @@ public class PagamentoController {
     }
 
     // HTTP QUERY (RFC 10008): busca idempotente com corpo; Spring Framework 7.1+
-    @RequestMapping(method = RequestMethod.QUERY, path = "/busca")
+    /*@RequestMapping(method = RequestMethod.QUERY, path = "/busca")
     public Page<PagamentoDTO> buscar(@RequestBody @Valid FiltroPagamentoDTO filtro, @PageableDefault(size = 10) Pageable paginacao) {
         return this.service.buscarPorStatusEFormaDePagamento(filtro.status(), filtro.formaDePagamentoId(), paginacao);
-    }
+    }*/
 
     @DeleteMapping("/{id}")
     public ResponseEntity<PagamentoDTO> excluir(@PathVariable @NotNull Long id) {
         this.service.excluir(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/confirmar")
+    @CircuitBreaker(name = "atualizaPedido", fallbackMethod = "pagamentoAutorizadoIntegracaoPendente")
+    public void confirmar(@PathVariable @NotNull Long id) {
+        this.service.confirmarPagamento(id);
+    }
+
+    public void pagamentoAutorizadoIntegracaoPendente(Long id, Exception e) {
+        this.service.pagamentoAutorizadoIntegracaoPendente(id);
+    }
+
 }

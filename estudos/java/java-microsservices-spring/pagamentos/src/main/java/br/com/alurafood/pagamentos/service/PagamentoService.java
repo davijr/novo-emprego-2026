@@ -1,5 +1,6 @@
 package br.com.alurafood.pagamentos.service;
 
+import br.com.alurafood.pagamentos.http.PedidoClient;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -11,6 +12,10 @@ import br.com.alurafood.pagamentos.model.Pagamento;
 import br.com.alurafood.pagamentos.model.StatusEnum;
 import br.com.alurafood.pagamentos.repository.PagamentoRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @Service 
 public class PagamentoService {
@@ -21,6 +26,9 @@ public class PagamentoService {
 
     @Autowired 
     private ModelMapper modelMapper;
+
+    @Autowired
+    private PedidoClient pedidoClient;
 
     public Page<PagamentoDTO> obterTodos(Pageable paginacao) {
         return this.repository
@@ -59,6 +67,7 @@ public class PagamentoService {
         Pagamento pagamento = this.repository.findById(id).orElseThrow(() -> new EntityNotFoundException());
         pagamento.setStatus(status);
         pagamento = this.repository.save(pagamento);
+
         return this.modelMapper.map(pagamento, PagamentoDTO.class);
     }
 
@@ -72,4 +81,46 @@ public class PagamentoService {
         this.repository.deleteById(id);
     }
 
+    public void confirmarPagamento(Long id) {
+        Optional<Pagamento> pagamento = this.repository.findById(id);
+
+        if (pagamento.isEmpty()) {
+            throw new EntityNotFoundException();
+        }
+
+        pagamento.get().setStatus(StatusEnum.CONFIRMADO);
+        this.repository.save(pagamento.get());
+
+        // preciso aqui atualizar o status do PEDIDO (usando Spring Cloud Feign)
+        pedidoClient.atualizarPagamento(pagamento.get().getPedidoId());
+    }
+
+    /** @Transactional(propagation = Propagation.REQUIRED) // geralmente
+    public void vaiChamarTransacao() {
+
+        savePerson();
+        saveDocument(); // será sempre uma nova transação
+
+    }
+
+    @Transactional
+    public void savePerson() {
+        //
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveDocument() {
+        //
+    }*/
+
+    public void pagamentoAutorizadoIntegracaoPendente(Long id) {
+        Optional<Pagamento> pagamento = this.repository.findById(id);
+
+        if (pagamento.isEmpty()) {
+            throw new EntityNotFoundException();
+        }
+
+        pagamento.get().setStatus(StatusEnum.CONFIRMADO_SEM_INTEGRACAO);
+        this.repository.save(pagamento.get());
+    }
 }
